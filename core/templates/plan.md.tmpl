@@ -71,7 +71,7 @@ Plan text for {{code .Label}} does not fit here; see the full plan.
 {{end}}{{end}}
 
 {{- define "outputs"}}{{with .Outputs}}
-Outputs: {{range $i, $o := .}}{{if $i}}, {{end}}{{code $o.Name}} ({{$o.Action}}{{if $o.Sensitive}}, sensitive{{end}}){{end}}{{with $.MoreOutputs}}, and {{.}} more{{end}}
+Outputs: {{range $i, $o := .}}{{if $i}}, {{end}}{{code $o.Name}} ({{$o.Action}}{{if $o.TypeOnly}}, type only{{end}}{{if $o.Sensitive}}, sensitive{{end}}){{end}}{{with $.MoreOutputs}}, and {{.}} more{{end}}
 {{end}}{{end}}
 
 {{- /* Empty: a place for a user template to add lines at the end. */ -}}

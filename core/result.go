@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"reflect"
 	"regexp"
 	"slices"
 	"sort"
@@ -193,6 +194,9 @@ type Output struct {
 	Name      string `json:"name"`
 	Action    string `json:"action"`
 	Sensitive bool   `json:"sensitive,omitempty"`
+	// TypeOnly: an update whose value is the same before and after; only its
+	// type changed (an object became a map, or the reverse).
+	TypeOnly bool `json:"type_only,omitempty"`
 }
 
 // Planfile identifies a unit's binary planfile.
@@ -242,6 +246,9 @@ type planJSON struct {
 	ResourceDrift []json.RawMessage `json:"resource_drift"`
 	OutputChanges map[string]struct {
 		Actions         []string        `json:"actions"`
+		Before          json.RawMessage `json:"before"`
+		After           json.RawMessage `json:"after"`
+		AfterUnknown    json.RawMessage `json:"after_unknown"`
 		BeforeSensitive json.RawMessage `json:"before_sensitive"`
 		AfterSensitive  json.RawMessage `json:"after_sensitive"`
 	} `json:"output_changes"`
@@ -363,6 +370,7 @@ func DeriveUnit(in UnitInput) (Unit, string, error) {
 			Name:      name,
 			Action:    action,
 			Sensitive: string(oc.BeforeSensitive) == "true" || string(oc.AfterSensitive) == "true",
+			TypeOnly:  action == "update" && string(oc.AfterUnknown) == "false" && sameJSON(oc.Before, oc.After),
 		})
 	}
 
@@ -382,6 +390,16 @@ func FailedUnit(path string, exit *int, reason string) Unit {
 }
 
 // changeAction maps change.actions to a resource action, or "" for no-op.
+// sameJSON reports whether a and b hold the same JSON value. plan.json has no
+// types, so an object and a map with the same entries are the same value.
+func sameJSON(a, b json.RawMessage) bool {
+	var x, y any
+	if json.Unmarshal(a, &x) != nil || json.Unmarshal(b, &y) != nil {
+		return false
+	}
+	return reflect.DeepEqual(x, y)
+}
+
 func changeAction(actions []string) string {
 	create, del := slices.Contains(actions, "create"), slices.Contains(actions, "delete")
 	switch {

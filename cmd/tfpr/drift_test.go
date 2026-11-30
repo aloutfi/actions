@@ -53,6 +53,32 @@ func TestDriftAzure(t *testing.T) {
 	eq(t, "no PR touched", 0, len(ado.calls))
 }
 
+// A changed output is drift, and the message names it. An output whose value
+// is the same and whose type changed is not: when that is all the plan
+// changes, it warns, with has_changes false, no tag and no failure.
+func TestDriftOutputs(t *testing.T) {
+	s := newScenario(t).set("TFPR_MODE", "drift")
+	s.byo("output-only")
+	r := s.run("comment")
+	has(t, "value change: drift", r.outputs, "has_changes=true")
+	has(t, "value change: names the output", r.out, "::warning::Drift detected in 'stack' (default): 0 to add, 0 to change, 0 to destroy, 0 to replace, 0 to import, 1 output change (label: update).")
+
+	s = newScenario(t).set("TFPR_MODE", "drift", "TFPR_FAIL_ON_DRIFT", "true")
+	s.byo("output-type-only")
+	r = s.run("comment")
+	eq(t, "type only: exit code", 0, r.rc)
+	eq(t, "type only: not drift", "drift_check=complete\nhas_changes=false\n", r.outputs)
+	has(t, "type only: warns, naming the output", r.out, "::warning::No drift in 'stack' (default), but output types change with the same values: 0 to add, 0 to change, 0 to destroy, 0 to replace, 0 to import, 1 output change (endpoints: update, type only).")
+	lacks(t, "type only: no drift", r.out, "Drift detected")
+
+	// Resource drift names the outputs that change with it.
+	s = newScenario(t).set("TFPR_MODE", "drift")
+	s.byo("large")
+	r = s.run("comment")
+	has(t, "resource drift: has_changes", r.outputs, "has_changes=true")
+	has(t, "resource drift: names the output", r.out, "to import, 1 output change (")
+}
+
 // A plan that failed or never ran is no evidence of drift: the check is
 // incomplete, with no drift tag, and TFPR_FAIL_ON_DRIFT fails it with that
 // reason.

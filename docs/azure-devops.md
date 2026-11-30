@@ -278,6 +278,10 @@ A plan that failed or didn't run makes the check `incomplete`, which is not
 drift: a warning, no tag, and `has_changes` empty. With
 `TFPR_FAIL_ON_DRIFT=true` the step fails with that reason.
 
+A changed output is drift, and the warning names it. An output whose value is
+the same and whose type changed (an object became a map) is not: when that
+is all the plan changes, a warning, no tag, and `has_changes` false.
+
 With `TFPR_FAIL_ON_DRIFT=true`, a drifted stack ends its step
 **SucceededWithIssues**. `has_changes` is per stack. To act on any drift, use
 the `drift` build tag (for example in a notification subscription), or

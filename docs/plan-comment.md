@@ -42,7 +42,8 @@ In order:
    `# (2 unchanged attributes hidden)` are left out of the comment
    (`TFPR_KEEP_UNCHANGED=true` keeps them). The job summary and `plan.txt`
    keep them.
-7. **Outputs** that change.
+7. **Outputs** that change. An update whose value is the same before and
+   after, only its type changed (an object became a map), says `type only`.
 
 The headline phrase follows the plan's status:
 

@@ -166,7 +166,8 @@
             "properties": {
               "name": { "type": "string" },
               "action": { "type": "string" },
-              "sensitive": { "type": "boolean" }
+              "sensitive": { "type": "boolean" },
+              "type_only": { "type": "boolean", "description": "an update whose value is the same before and after: only its type changed" }
             }
           }
         },

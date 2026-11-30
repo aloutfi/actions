@@ -85,6 +85,28 @@ func TestDeriveUnitCarriesNoValues(t *testing.T) {
 	}
 }
 
+// An output update with the same known value before and after only changed
+// type: plan.json has no types. Anything else is a real update.
+func TestOutputTypeOnly(t *testing.T) {
+	outputs := `"same":{"actions":["update"],"before":{"a":"1","b":[2]},"after":{"b":[2],"a":"1"},"after_unknown":false},
+		"value":{"actions":["update"],"before":{"a":"1"},"after":{"a":"2"},"after_unknown":false},
+		"unknown":{"actions":["update"],"before":null,"after":null,"after_unknown":true},
+		"created":{"actions":["create"],"before":null,"after":null,"after_unknown":false}`
+	u, _, err := DeriveUnit(UnitInput{Path: ".", PlanJSON: planDoc("", outputs), ExitCode: intp(2)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]bool{"same": true, "value": false, "unknown": false, "created": false}
+	for _, o := range u.Outputs {
+		if o.TypeOnly != want[o.Name] {
+			t.Errorf("%s: TypeOnly = %v, want %v", o.Name, o.TypeOnly, want[o.Name])
+		}
+	}
+	if len(u.Outputs) != len(want) || u.Status != StatusOutputsOnly {
+		t.Errorf("outputs %+v, status %s", u.Outputs, u.Status)
+	}
+}
+
 func TestUnitStatus(t *testing.T) {
 	for _, c := range []struct {
 		counts Counts
