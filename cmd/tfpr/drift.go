@@ -29,9 +29,8 @@ func runMode() (string, error) {
 // run "drift". With TFPR_FAIL_ON_DRIFT, drift ends the step
 // SucceededWithIssues where the CI has that, and fails it elsewhere.
 //
-// A changed output is drift. An output whose value is the same and whose
-// type changed (an object became a map) is not: when that is all the plan
-// changes, it warns, naming the outputs, without tag or failure.
+// A changed output is drift, even one whose value is the same and whose type
+// changed (an object became a map); the message names the outputs.
 //
 // A plan that failed or didn't run is no evidence either way: the check is
 // incomplete, which is not drift (no tag, has_changes empty).
@@ -53,24 +52,18 @@ func (a *app) drift() error {
 		}
 		return a.driftIncomplete("the plan did not complete: " + strings.Join(reasons, "; "))
 	}
-	typesOnly := r.Summary.Status == core.StatusOutputsOnly && onlyTypesChange(r)
-	drifted := r.Summary.Status != core.StatusNoOp && !typesOnly
+	drifted := r.Summary.Status != core.StatusNoOp
 	if err := a.outputs(
 		core.Field{Name: "drift_check", Value: "complete"},
 		core.Field{Name: "has_changes", Value: strconv.FormatBool(drifted)},
 	); err != nil {
 		return err
 	}
-	summary := core.StatsOf(r.Summary.Counts).Summary() + outputChanges(r)
-	switch {
-	case typesOnly:
-		a.ci.Log(ci.Warning, fmt.Sprintf("No drift in '%s' (%s), but output types change with the same values: %s.", a.stack, a.workspace, summary))
-		return nil
-	case !drifted:
+	if !drifted {
 		fmt.Fprintf(a.stdout, "No drift in '%s' (%s).\n", a.stack, a.workspace)
 		return nil
 	}
-	msg := fmt.Sprintf("Drift detected in '%s' (%s): %s.", a.stack, a.workspace, summary)
+	msg := fmt.Sprintf("Drift detected in '%s' (%s): %s%s.", a.stack, a.workspace, core.StatsOf(r.Summary.Counts).Summary(), outputChanges(r))
 	a.ci.Log(ci.Warning, msg)
 	if t, ok := a.ci.(ci.Tagger); ok {
 		if err := t.AddBuildTag("drift"); err != nil {
@@ -84,18 +77,6 @@ func (a *app) drift() error {
 		return p.CompleteWithIssues(msg)
 	}
 	return errors.New("failing on drift (TFPR_FAIL_ON_DRIFT=true): " + msg)
-}
-
-// onlyTypesChange reports whether every output r changes keeps its value.
-func onlyTypesChange(r core.PlanResult) bool {
-	for _, u := range r.Units {
-		for _, o := range u.Outputs {
-			if !o.TypeOnly {
-				return false
-			}
-		}
-	}
-	return true
 }
 
 // maxDriftOutputs is how many changed outputs a drift message names.

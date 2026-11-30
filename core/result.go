@@ -195,7 +195,8 @@ type Output struct {
 	Action    string `json:"action"`
 	Sensitive bool   `json:"sensitive,omitempty"`
 	// TypeOnly: an update whose value is the same before and after; only its
-	// type changed (an object became a map, or the reverse).
+	// type changed (an object became a map, or the reverse). Informational:
+	// it is still a change, and drift.
 	TypeOnly bool `json:"type_only,omitempty"`
 }
 
@@ -392,12 +393,20 @@ func FailedUnit(path string, exit *int, reason string) Unit {
 // changeAction maps change.actions to a resource action, or "" for no-op.
 // sameJSON reports whether a and b hold the same JSON value. plan.json has no
 // types, so an object and a map with the same entries are the same value.
+// Numbers compare as their literal text: a float64 would make large integers
+// that differ compare equal.
 func sameJSON(a, b json.RawMessage) bool {
-	var x, y any
-	if json.Unmarshal(a, &x) != nil || json.Unmarshal(b, &y) != nil {
-		return false
-	}
-	return reflect.DeepEqual(x, y)
+	x, errA := decodeExact(a)
+	y, errB := decodeExact(b)
+	return errA == nil && errB == nil && reflect.DeepEqual(x, y)
+}
+
+func decodeExact(data json.RawMessage) (any, error) {
+	d := json.NewDecoder(bytes.NewReader(data))
+	d.UseNumber()
+	var v any
+	err := d.Decode(&v)
+	return v, err
 }
 
 func changeAction(actions []string) string {

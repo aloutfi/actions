@@ -44,6 +44,7 @@ In order:
    keep them.
 7. **Outputs** that change. An update whose value is the same before and
    after, only its type changed (an object became a map), says `type only`.
+   It is still a change, and in drift mode still drift.
 
 The headline phrase follows the plan's status:
 

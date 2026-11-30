@@ -53,9 +53,8 @@ func TestDriftAzure(t *testing.T) {
 	eq(t, "no PR touched", 0, len(ado.calls))
 }
 
-// A changed output is drift, and the message names it. An output whose value
-// is the same and whose type changed is not: when that is all the plan
-// changes, it warns, with has_changes false, no tag and no failure.
+// A changed output is drift, and the message names it. So is an output whose
+// value is the same and whose type changed: the message marks it type only.
 func TestDriftOutputs(t *testing.T) {
 	s := newScenario(t).set("TFPR_MODE", "drift")
 	s.byo("output-only")
@@ -66,10 +65,10 @@ func TestDriftOutputs(t *testing.T) {
 	s = newScenario(t).set("TFPR_MODE", "drift", "TFPR_FAIL_ON_DRIFT", "true")
 	s.byo("output-type-only")
 	r = s.run("comment")
-	eq(t, "type only: exit code", 0, r.rc)
-	eq(t, "type only: not drift", "drift_check=complete\nhas_changes=false\n", r.outputs)
-	has(t, "type only: warns, naming the output", r.out, "::warning::No drift in 'stack' (default), but output types change with the same values: 0 to add, 0 to change, 0 to destroy, 0 to replace, 0 to import, 1 output change (endpoints: update, type only).")
-	lacks(t, "type only: no drift", r.out, "Drift detected")
+	eq(t, "type only: fails on drift", 1, r.rc)
+	eq(t, "type only: drift", "drift_check=complete\nhas_changes=true\n", r.outputs)
+	has(t, "type only: names and marks the output", r.out, "::warning::Drift detected in 'stack' (default): 0 to add, 0 to change, 0 to destroy, 0 to replace, 0 to import, 1 output change (endpoints: update, type only).")
+	has(t, "type only: fails", r.out, "::error::failing on drift (TFPR_FAIL_ON_DRIFT=true): Drift detected in 'stack'")
 
 	// Resource drift names the outputs that change with it.
 	s = newScenario(t).set("TFPR_MODE", "drift")
