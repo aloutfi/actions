@@ -596,9 +596,9 @@ A plan that failed or didn't run makes `drift_check` `incomplete`, which is
 not drift: `drifted` is empty, and `fail_on_drift` fails the job with that
 reason.
 
-A changed output is drift, and the warning names it. An output whose value is
-the same and whose type changed (an object became a map) is not: when that
-is all the plan changes, it warns but is not drift.
+A changed output is drift, and the warning names it. That includes an output
+whose value is the same and whose type changed (an object became a map),
+which the warning marks `type only`.
 
 ### Azure Pipelines and your own terraform 🔷
 
