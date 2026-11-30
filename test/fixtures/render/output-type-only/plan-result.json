@@ -1,0 +1,87 @@
+{
+  "schema": "tfpr/plan-result@1",
+  "tool": {
+    "version": "<version>",
+    "runner": "byo",
+    "binary": "terraform",
+    "binary_version": "1.17.1",
+    "plan_format_version": "1.2"
+  },
+  "target": {
+    "stack": "output-type-only",
+    "workspace": "default",
+    "key": "output-type-only:default"
+  },
+  "source": {
+    "sha": "",
+    "tree": "",
+    "head_sha": "",
+    "pr": null
+  },
+  "run": {
+    "ci": "local",
+    "attempt": 0
+  },
+  "summary": {
+    "exit_code": 2,
+    "status": "outputs_only",
+    "counts": {
+      "create": 0,
+      "update": 0,
+      "delete": 0,
+      "replace": 0,
+      "import": 0,
+      "forget": 0,
+      "move": 0,
+      "read": 0,
+      "output": 1
+    },
+    "units": {
+      "total": 1,
+      "changed": 1,
+      "error": 0,
+      "not_run": 0,
+      "provisional": 0,
+      "apply_needed": 1
+    }
+  },
+  "units": [
+    {
+      "path": ".",
+      "exit_code": 2,
+      "status": "outputs_only",
+      "counts": {
+        "create": 0,
+        "update": 0,
+        "delete": 0,
+        "replace": 0,
+        "import": 0,
+        "forget": 0,
+        "move": 0,
+        "read": 0,
+        "output": 1
+      },
+      "resources": [],
+      "outputs": [
+        {
+          "name": "endpoints",
+          "action": "update",
+          "type_only": true
+        }
+      ],
+      "drift": 0,
+      "text_chars": 188,
+      "fingerprint": "sha256:f13fa1c59cb83003176963af0243b3b94ed2c419d81a47f11b76028513cad939",
+      "planfile": {
+        "present": false
+      },
+      "dependencies": [],
+      "state_empty": true,
+      "provisional": false,
+      "skippable": false
+    }
+  ],
+  "redaction": {
+    "mode": "none"
+  }
+}

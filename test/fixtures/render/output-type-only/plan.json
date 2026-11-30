@@ -1,0 +1,75 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.1",
+  "planned_values": {
+    "outputs": {
+      "endpoints": {
+        "sensitive": false,
+        "type": [
+          "map",
+          "string"
+        ],
+        "value": {
+          "api": "https://api.example",
+          "web": "https://web.example"
+        }
+      }
+    },
+    "root_module": {}
+  },
+  "output_changes": {
+    "endpoints": {
+      "actions": [
+        "update"
+      ],
+      "before": {
+        "api": "https://api.example",
+        "web": "https://web.example"
+      },
+      "after": {
+        "api": "https://api.example",
+        "web": "https://web.example"
+      },
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": false
+    }
+  },
+  "prior_state": {
+    "format_version": "1.0",
+    "terraform_version": "1.17.1",
+    "values": {
+      "outputs": {
+        "endpoints": {
+          "sensitive": false,
+          "value": {
+            "api": "https://api.example",
+            "web": "https://web.example"
+          },
+          "type": [
+            "map",
+            "string"
+          ]
+        }
+      },
+      "root_module": {}
+    }
+  },
+  "configuration": {
+    "root_module": {
+      "outputs": {
+        "endpoints": {
+          "expression": {
+            "references": [
+              "local.endpoints"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "timestamp": "2026-11-30T20:29:49Z",
+  "applyable": true,
+  "complete": true,
+  "errored": false
+}

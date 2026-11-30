@@ -14,7 +14,7 @@ out="${here}/render"
 work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
 
-all=(no-changes changes output-only truncated moved-removed moves-only forget import-update backticks html-stack large)
+all=(no-changes changes output-only output-type-only truncated moved-removed moves-only forget import-update backticks html-stack large)
 wanted=("$@")
 [[ $# -gt 0 ]] || wanted=("${all[@]}")
 want() {
@@ -59,6 +59,12 @@ base="${work}/base"
 want no-changes && capture no-changes "${base}"
 want changes && capture changes "${base}" -var 'items={alpha="uno",gamma="three"}' -var 'replace_trigger=v2'
 want output-only && capture output-only "${base}" -var 'label=renamed'
+if want output-type-only; then
+  # The applied object becomes a map with the same entries: only the type changes.
+  stack "${work}/otype" stack-output-type
+  sed 's/value = local.endpoints/value = tomap(local.endpoints)/' "${here}/stack-output-type/main.tf" > "${work}/otype/main.tf"
+  capture output-type-only "${work}/otype"
+fi
 if want truncated; then
   capture truncated "${base}" -var "items={$(for i in $(seq -w 1 40); do printf 'item%s="value-%s",' "$i" "$i"; done)}"
   # A small budget keeps the golden file readable.
